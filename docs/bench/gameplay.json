@@ -1,0 +1,1 @@
+[{"profile":"typical (heavy shader)","load":2048,"baselineFps":[157.5,157.6],"capturingFps":[145.0,145.0],"impactPercent":7.96,"gated":true},{"profile":"extreme (trivial shader)","load":64,"baselineFps":[2875.7,2874.1],"capturingFps":[2681.5,2670.0],"impactPercent":6.93,"gated":false}]

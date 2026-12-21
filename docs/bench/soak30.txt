@@ -1,0 +1,15 @@
+e2e: bench_soak (app %USERPROFILE%\LiteClip\build\release\LiteClip.exe)
+      5 min: clip 60.7 s valid; private 279.4 MB
+     10 min: clip 60.2 s valid; private 279.3 MB
+     15 min: clip 60.5 s valid; private 278.8 MB
+     20 min: clip 60.0 s valid; private 278.9 MB
+     25 min: clip 60.6 s valid; private 279.3 MB
+     30 min: clip 60.1 s valid; private 278.9 MB
+  30 min: private after warm-up 279.2 MB, at end 279.1 MB, peak 279.4 MB; clips 6/6 valid; errors 0, retries 0
+  [ok] LiteClip ran for the whole soak
+  [ok] no capture errors
+  [ok] every periodic clip valid and a full 60 s
+  [ok] no memory growth (-0.2 MB change after warm-up, limit 20 MB)
+  [ok] stays within the 1080p60 memory target
+output folder: %USERPROFILE%\AppData\Local\Temp\liteclip-e2e\bench_soak
+RESULT PASS (0 failed checks)

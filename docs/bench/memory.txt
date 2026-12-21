@@ -1,0 +1,16 @@
+e2e: bench_memory (app %USERPROFILE%\LiteClip\build\release\LiteClip.exe)
+
+  state                                              work set    private   GPU ded.    limit
+  Idle: game mode, waiting for a game                 21.6 MB     3.1 MB    -1.0 MB    80 MB
+  Standby: desktop mode, not capturing                21.6 MB     3.1 MB    -1.0 MB   100 MB
+  Desktop capture 1080p60, 60 s replay, 15 Mbps      153.9 MB   278.6 MB    63.4 MB   500 MB
+  Desktop capture 1440p60, 60 s replay, 25 Mbps      185.3 MB   391.7 MB    82.7 MB   800 MB
+  Desktop capture 2160p60, 60 s replay, 50 Mbps      272.0 MB   709.6 MB   109.6 MB  1200 MB
+  [ok] Idle: game mode, waiting for a game within 80 MB (private 3.1, working set 21.6)
+  [ok] Standby: desktop mode, not capturing within 100 MB (private 3.1, working set 21.6)
+  [ok] Desktop capture 1080p60, 60 s replay, 15 Mbps within 500 MB (private 278.6, working set 153.9)
+  [ok] Desktop capture 1440p60, 60 s replay, 25 Mbps within 800 MB (private 391.7, working set 185.3)
+  [ok] Desktop capture 2160p60, 60 s replay, 50 Mbps within 1200 MB (private 709.6, working set 272.0)
+  [ok] all five states measured
+output folder: %USERPROFILE%\AppData\Local\Temp\liteclip-e2e\bench_memory
+RESULT PASS (0 failed checks)

@@ -1,0 +1,16 @@
+e2e: bench_gameplay (app %USERPROFILE%\LiteClip\build\release\LiteClip.exe)
+    typical (heavy shader) round 1 without LiteClip: 157.5 fps
+    typical (heavy shader) round 1 with LiteClip capturing 1080p60: 145.0 fps (LiteClip CPU 1.9 s)
+    typical (heavy shader) round 2 without LiteClip: 157.6 fps
+    typical (heavy shader) round 2 with LiteClip capturing 1080p60: 145.0 fps (LiteClip CPU 0.9 s)
+  typical (heavy shader): without 157.6 fps, with 145.0 fps, impact 7.96%
+  [ok] typical (heavy shader): test game ran in both modes
+    extreme (trivial shader) round 1 without LiteClip: 2875.7 fps
+    extreme (trivial shader) round 1 with LiteClip capturing 1080p60: 2681.5 fps (LiteClip CPU 1.0 s)
+    extreme (trivial shader) round 2 without LiteClip: 2874.1 fps
+    extreme (trivial shader) round 2 with LiteClip capturing 1080p60: 2670.0 fps (LiteClip CPU 0.7 s)
+  extreme (trivial shader): without 2874.9 fps, with 2675.8 fps, impact 6.93% (informational)
+  [ok] extreme (trivial shader): test game ran in both modes
+  [FAIL] typical profile frame-rate impact 7.96% <= 5%
+output folder: %USERPROFILE%\AppData\Local\Temp\liteclip-e2e\bench_gameplay
+RESULT FAIL (1 failed checks)

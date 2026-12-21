@@ -1,0 +1,45 @@
+LiteClip — Source-Available License
+
+Copyright (c) 2026 evanbluewasabi (https://github.com/evanbluewasabi). All rights reserved.
+
+LiteClip is NOT open-source software. The source code is published so that people can read it,
+learn from it and check what the program does. Publishing it does not give you the rights an
+open-source license would.
+
+1. What you may do
+   a. Read and study the source code and documentation in this repository.
+   b. Download the official LiteClip installer or portable zip from this repository's Releases
+      page, and install and use LiteClip on your own computers, for personal or commercial
+      purposes, free of charge.
+   c. Share a link to this repository or its Releases page.
+   d. Use the features GitHub provides to all users, such as viewing this repository and forking
+      it on GitHub, as allowed by GitHub's Terms of Service. A fork may only be used to read the
+      code or to propose changes to this repository; it is not a license to use the code
+      elsewhere.
+
+2. What you may not do without written permission from the copyright holder
+   a. Copy, modify, merge or adapt the source code, in whole or in part, into any other program,
+      library or project.
+   b. Build, publish, distribute, sell, rent or sublicense LiteClip, modified versions of it, or
+      programs built from its source code.
+   c. Redistribute the installer or program files yourself (for example re-uploading them to
+      another site or bundling them with other software); share the link to the Releases page
+      instead.
+   d. Remove or change copyright notices, or present LiteClip or its code as your own.
+
+3. Contributions
+   If you send a pull request, issue or suggestion, you agree that the copyright holder may use
+   it in LiteClip under these terms, without payment or obligation.
+
+4. No warranty
+   LITECLIP IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+   NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+   IN CONNECTION WITH LITECLIP OR THE USE OR OTHER DEALINGS IN IT. You are responsible for what
+   you record and for following the rules of the games and services you use it with.
+
+5. Termination
+   If you break these terms, your permission to use LiteClip ends automatically.
+
+For permission to do anything not allowed above, open an issue on this repository.

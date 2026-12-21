@@ -1,0 +1,79 @@
+// LiteClip resources: icon, manifest, version information and dialog templates.
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDI_APP ICON "LiteClip.ico"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "LiteClip.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", "LiteClip replay capture"
+            VALUE "FileVersion", "1.0.0"
+            VALUE "InternalName", "LiteClip"
+            VALUE "OriginalFilename", "LiteClip.exe"
+            VALUE "ProductName", "LiteClip"
+            VALUE "ProductVersion", "1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+IDD_HOTKEY DIALOGEX 0, 0, 236, 108
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Save clip hotkey"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Press the key combination to use for saving a clip:", IDC_STATIC, 10, 10, 216, 10
+    CONTROL         "", IDC_HK_CONTROL, HOTKEY_CLASSW, WS_BORDER | WS_TABSTOP, 10, 24, 216, 14
+    LTEXT           "", IDC_HK_MESSAGE, 10, 44, 216, 30
+    PUSHBUTTON      "&Reset to default", IDC_HK_DEFAULT, 10, 84, 76, 15
+    DEFPUSHBUTTON   "OK", IDOK, 122, 84, 50, 15
+    PUSHBUTTON      "Cancel", IDCANCEL, 176, 84, 50, 15
+END
+
+IDD_GAMES DIALOGEX 0, 0, 320, 200
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Manage games"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Programs listed as Game are always captured. Programs listed as Ignored are never captured, even if LiteClip recognizes them.", IDC_GAMES_NOTE, 10, 8, 300, 20
+    CONTROL         "", IDC_GAMES_LIST, WC_LISTVIEWW, LVS_REPORT | LVS_SHOWSELALWAYS | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP, 10, 32, 228, 160
+    PUSHBUTTON      "&Add game...", IDC_GAMES_ADD, 246, 32, 64, 15
+    PUSHBUTTON      "&Ignore app...", IDC_GAMES_IGNORE, 246, 51, 64, 15
+    PUSHBUTTON      "&Remove", IDC_GAMES_REMOVE, 246, 70, 64, 15
+    DEFPUSHBUTTON   "Close", IDOK, 246, 177, 64, 15
+END
+
+IDD_APPVOLUMES DIALOGEX 0, 0, 340, 236
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "App volumes"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Every app is recorded at full volume on its own clip track. These volumes set how loud each app is in a new clip and where the editor's sliders start, so you can still change them per clip.", IDC_AV_NOTE, 10, 8, 320, 28
+    CONTROL         "", IDC_AV_LIST, WC_LISTVIEWW, LVS_REPORT | LVS_SHOWSELALWAYS | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP, 10, 40, 252, 150
+    PUSHBUTTON      "&Add app...", IDC_AV_ADD, 268, 40, 62, 15
+    LTEXT           "&Volume", IDC_AV_VOL_LABEL, 10, 200, 34, 12, SS_CENTERIMAGE
+    CONTROL         "", IDC_AV_SLIDER, TRACKBAR_CLASSW, TBS_HORZ | TBS_NOTICKS | TBS_BOTH | WS_TABSTOP, 44, 198, 128, 16
+    LTEXT           "100%", IDC_AV_PCT, 174, 200, 30, 12, SS_CENTERIMAGE | SS_NOPREFIX
+    AUTOCHECKBOX    "&Mute", IDC_AV_MUTE, 208, 200, 46, 12
+    PUSHBUTTON      "&Reset to 100%", IDC_AV_RESET, 268, 198, 62, 15
+    DEFPUSHBUTTON   "Close", IDOK, 268, 217, 62, 15
+END

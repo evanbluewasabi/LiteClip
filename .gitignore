@@ -1,0 +1,14 @@
+# Build output
+/build/
+/dist/
+/out/
+*.obj
+*.pdb
+*.ilk
+# Editor and tool state
+/.vs/
+/.vscode/
+/.claude/settings.local.json
+/.unlazy/
+.unlazy-hook-state.json
+compile_commands.json
