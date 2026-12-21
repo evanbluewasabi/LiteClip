@@ -60,7 +60,6 @@ json::Value ConfigToJson(const Config& c) {
     v.set("userGames", json::Value(std::move(games)));
     v.set("ignoredApps", json::Value(std::move(ignored)));
     v.set("launchAtStartup", c.launchAtStartup);
-    v.set("closeToTray", c.closeToTray);
     v.set("diskBackedBuffer", c.diskBackedBuffer);
     v.set("allowSoftwareEncoder", c.allowSoftwareEncoder);
     return v;
@@ -279,7 +278,6 @@ Config ConfigFromJson(const json::Value& v, std::vector<std::wstring>* warnings)
     c.ignoredApps = r.StringList("ignoredApps");
 
     c.launchAtStartup = r.Bool("launchAtStartup", false);
-    c.closeToTray = r.Bool("closeToTray", false);
     c.diskBackedBuffer = r.Bool("diskBackedBuffer", false);
     c.allowSoftwareEncoder = r.Bool("allowSoftwareEncoder", false);
     return c;

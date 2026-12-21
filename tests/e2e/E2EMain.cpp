@@ -1001,11 +1001,7 @@ bool ScenarioUi() {
     Sleep(500);
     Check(SaveWindowPng(app.hwnd, shot), "screenshot saved: " + N(shot));
 
-    // Close-to-tray: enable via the checkbox, close hides the window, process stays.
-    HWND cb = GetDlgItem(app.hwnd, IDC_CLOSE_TRAY);
-    SendMessageW(cb, BM_SETCHECK, BST_CHECKED, 0);
-    PostMessageW(app.hwnd, WM_COMMAND, MAKEWPARAM(IDC_CLOSE_TRAY, BN_CLICKED), reinterpret_cast<LPARAM>(cb));
-    Sleep(500);
+    // The X button (WM_CLOSE) always hides the window to the tray; the process stays.
     PostMessageW(app.hwnd, WM_CLOSE, 0, 0);
     Sleep(1000);
     Check(app.proc.Alive() && !IsWindowVisible(app.hwnd), "close-to-tray hides the window and keeps running");

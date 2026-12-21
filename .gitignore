@@ -12,3 +12,4 @@
 /.unlazy/
 .unlazy-hook-state.json
 compile_commands.json
+graphify-out/

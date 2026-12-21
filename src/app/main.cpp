@@ -89,7 +89,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int showCommand) {
     }
 
     lc::log::Init(lc::LogDirectory());
-    lc::log::Info(L"LiteClip 1.0.0 starting (data " + dataDir + L")");
+    lc::log::Info(L"LiteClip 1.0.1 starting (data " + dataDir + L")");
 
     lc::ComInit com(COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     lc::MfInit mf;

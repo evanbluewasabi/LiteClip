@@ -53,7 +53,6 @@ struct Config {
     std::vector<std::wstring> ignoredApps;  // executable names never treated as games
 
     bool launchAtStartup = false;
-    bool closeToTray = false;
     bool diskBackedBuffer = false;
     bool allowSoftwareEncoder = false;
 

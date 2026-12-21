@@ -28,13 +28,13 @@ LiteClip is a small native Windows app that keeps the last few seconds or minute
 
 ## Install
 
-**Installer (recommended).** Run `LiteClip-1.0.0-Setup.exe`. It installs for the current user into `%LOCALAPPDATA%\Programs\LiteClip` without administrator rights, adds a Start menu shortcut (a desktop shortcut is optional) and an entry in Settings > Apps for uninstalling. Running a newer Setup upgrades in place: it closes a running LiteClip first, and settings are kept. Uninstalling never removes clips; it asks whether to remove LiteClip's settings and logs too.
+**Installer (recommended).** Run `LiteClip-1.0.1-Setup.exe`. It installs for the current user into `%LOCALAPPDATA%\Programs\LiteClip` without administrator rights, adds a Start menu shortcut (a desktop shortcut is optional) and an entry in Settings > Apps for uninstalling. Running a newer Setup upgrades in place: it closes a running LiteClip first, and settings are kept. Uninstalling never removes clips; it asks whether to remove LiteClip's settings and logs too.
 
 The installer is not code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time: choose **More info**, then **Run anyway**.
 
 **Portable.**
 
-1. Unzip `LiteClip-1.0.0-win64.zip` anywhere, for example `C:\Tools\LiteClip`.
+1. Unzip `LiteClip-1.0.1-win64.zip` anywhere, for example `C:\Tools\LiteClip`.
 2. Run `LiteClip.exe`. It needs no installer and no administrator rights.
 3. Settings and logs are kept in `%LOCALAPPDATA%\LiteClip`. To remove LiteClip, delete that folder and the program folder. If you turned on "Launch at startup", turn it off first, or delete the `LiteClip` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
@@ -94,7 +94,7 @@ Launchers, browsers, Discord, Explorer, IDEs and utilities are never treated as 
 - App volumes: how loud each app is in new clips (0 to 200%, or muted). The list shows the apps playing sound now and the ones you saved; **Add app…** picks any program. Changes apply to the recording at once, without restarting it.
 - Clips folder and hotkey.
 - Save sound: a sound played when a clip is saved (off by default). **Choose...** picks any MP3, WAV, M4A, WMA or FLAC file (up to 10 seconds are played); LiteClip keeps a copy in `%LOCALAPPDATA%\LiteClip\sounds`, so the sound keeps working if the original file is moved. **Play** previews it. LiteClip's own sounds are never recorded into clips.
-- Launch at startup (off by default) and close to tray (off by default).
+- Launch at startup (off by default). Closing the window with X or Alt+F4 never quits LiteClip: it keeps running, and recording, in the notification area. Quit with **Exit** in its notification-area icon menu (the ^ arrow on the taskbar), or end it in Task Manager.
 
 ## Build
 
@@ -126,3 +126,7 @@ Or, from a "Developer PowerShell for VS": `cmake --preset release` then `cmake -
 ## License
 
 LiteClip is **source-available, not open source**: you may read the code and download and use the official releases, but not copy, modify or redistribute the code or the program without permission. See [LICENSE](LICENSE).
+
+## Credits
+
+LiteClip is made by [evanbluewasabi](https://github.com/evanbluewasabi). It was built together with **Claude**, Anthropic's AI model, working in Claude Code: Claude wrote most of the code, tests and documentation to evanbluewasabi's design and direction.

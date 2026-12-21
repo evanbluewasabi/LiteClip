@@ -18,7 +18,6 @@ TEST(config_defaults_match_spec) {
     CHECK(c.microphoneEnabled);   // always recorded on its own track since version 2
     CHECK(c.captureOtherAudio);
     CHECK(!c.launchAtStartup);
-    CHECK(!c.closeToTray);
     CHECK(!c.allowSoftwareEncoder);
     CHECK(!c.diskBackedBuffer);
     CHECK_EQ(FormatHotkey(c.hotkey), std::wstring(L"Ctrl+Shift+F10"));
@@ -38,7 +37,6 @@ TEST(config_json_roundtrip) {
     c.microphoneEnabled = true;
     c.userGames = {L"C:\\Games\\a.exe"};
     c.ignoredApps = {L"b.exe"};
-    c.closeToTray = true;
     std::vector<std::wstring> warnings;
     const Config back = ConfigFromJson(ConfigToJson(c), &warnings);
     CHECK(warnings.empty());
@@ -54,7 +52,6 @@ TEST(config_json_roundtrip) {
     CHECK(back.microphoneEnabled);
     CHECK_EQ(back.userGames.size(), size_t(1));
     CHECK_EQ(back.ignoredApps.size(), size_t(1));
-    CHECK(back.closeToTray);
 }
 
 TEST(config_invalid_values_fall_back_with_warnings) {
@@ -166,7 +163,7 @@ TEST(config_refuses_newer_version) {
 TEST(config_restart_detection) {
     Config a, b;
     CHECK(!RequiresPipelineRestart(a, b));
-    b.closeToTray = true;
+    b.launchAtStartup = true;
     CHECK(!RequiresPipelineRestart(a, b));
     b.outputDirectory = L"X:\\y";
     CHECK(!RequiresPipelineRestart(a, b));

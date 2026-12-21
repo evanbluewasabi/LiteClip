@@ -286,7 +286,10 @@ void MainWindow::CreateControls() {
     y += 26;
     AddCheck(L"Start LiteClip when I sign &in", IDC_STARTUP, {kCol1, y, kColW, 24});
     y += 26;
-    AddCheck(L"&Close to the notification area", IDC_CLOSE_TRAY, {kCol1, y, kColW, 24});
+    // The window's X (and Alt+F4) never quits: LiteClip keeps running in the notification area.
+    HWND closeHint = Add(WC_STATICW, L"Closing this window keeps LiteClip running in the notification area. "
+        L"To quit, right-click its icon and choose Exit.", SS_LEFT | SS_NOPREFIX, IDC_CLOSE_TRAY, {kCol1, y + 2, kColW, 36}, FontKind::Small);
+    textColors_[closeHint] = Colors().textDim;
 
     dividers_.push_back(600);
     AddLabel(L"", {kCol0, 610, kClientW - 2 * kCol0, 24}, FontKind::Body, IDC_NOTICE);
@@ -426,7 +429,6 @@ void MainWindow::LoadControlsFromConfig() {
     Button_SetCheck(Ctl(IDC_OTHER_AUDIO), cfg_.captureOtherAudio ? BST_CHECKED : BST_UNCHECKED);
     Button_SetCheck(Ctl(IDC_MIC), cfg_.microphoneEnabled ? BST_CHECKED : BST_UNCHECKED);
     Button_SetCheck(Ctl(IDC_STARTUP), cfg_.launchAtStartup ? BST_CHECKED : BST_UNCHECKED);
-    Button_SetCheck(Ctl(IDC_CLOSE_TRAY), cfg_.closeToTray ? BST_CHECKED : BST_UNCHECKED);
     SetWindowTextW(Ctl(IDC_FOLDER), OutputDirectoryOf(cfg_).c_str());
     SetWindowTextW(Ctl(IDC_HOTKEY_LABEL), FormatHotkey(cfg_.hotkey).c_str());
     Button_SetCheck(Ctl(IDC_SAVE_SOUND), cfg_.saveSoundEnabled ? BST_CHECKED : BST_UNCHECKED);
@@ -774,9 +776,6 @@ void MainWindow::OnCommand(int id, int code, HWND) {
             next.launchAtStartup = want;
             break;
         }
-        case IDC_CLOSE_TRAY:
-            next.closeToTray = Button_GetCheck(Ctl(IDC_CLOSE_TRAY)) == BST_CHECKED;
-            break;
         case IDC_SAVE_SOUND:
             if (code != BN_CLICKED) return;
             next.saveSoundEnabled = Button_GetCheck(Ctl(IDC_SAVE_SOUND)) == BST_CHECKED;
@@ -1158,7 +1157,10 @@ LRESULT MainWindow::Handle(UINT msg, WPARAM wp, LPARAM lp) {
             tray_.Recreate();
             return 0;
         case WM_CLOSE:
-            if (cfg_.closeToTray && !exiting_) {
+            // The X button and Alt+F4 only hide the window; capture keeps running. LiteClip quits
+            // from the tray icon's Exit command (BeginExit sets exiting_), when Windows signs out
+            // or shuts down, or when it is ended from Task Manager.
+            if (!exiting_) {
                 HideToTray();
                 return 0;
             }

@@ -81,7 +81,9 @@ git(['add', '-A'], pub);
 if (!git(['status', '--porcelain'], pub)) { console.log('public repository already up to date'); process.exit(0); }
 const first = spawnSync('git', ['rev-parse', '--verify', 'HEAD'], { cwd: pub }).status !== 0;
 const message = first ? `LiteClip ${version}` : `LiteClip ${version}: update`;
-git(['-c', `user.name=${login}`, '-c', `user.email=${noreply}`, 'commit', '-q', '-m', message], pub);
+// Claude (Anthropic) is credited as co-author on every published commit.
+const trailer = 'Co-Authored-By: Claude <noreply@anthropic.com>';
+git(['-c', `user.name=${login}`, '-c', `user.email=${noreply}`, 'commit', '-q', '-m', message, '-m', trailer], pub);
 console.log(`committed "${message}" as ${login} <${noreply}> in ${pub}`);
 if (dryRun) { console.log('dry run: not pushed'); process.exit(0); }
 git(['push', '-u', 'origin', 'main'], pub);

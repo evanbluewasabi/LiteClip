@@ -37,7 +37,10 @@ try {
     `for ($i = 0; $i -lt 100 -and -not $ok; $i++) { Start-Sleep -Milliseconds 200; $p.Refresh();` +
     `  if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'STATE WAITING_FOR_GAME|STATE BUFFERING' -Quiet) -and $p.MainWindowHandle -ne 0) { $ok = $true } }` +
     `if (-not $ok) { Write-Output 'NOT-READY'; Stop-Process -Id $p.Id -Force; exit 1 }` +
-    `[void]$p.CloseMainWindow(); if (-not $p.WaitForExit(20000)) { Write-Output 'NO-EXIT'; Stop-Process -Id $p.Id -Force; exit 1 }` +
+    // The window's X only hides LiteClip (D29): quit with the tray menu's Exit command (WM_COMMAND
+    // ID_TRAY_EXIT = 2005) sent to this process's own main window.
+    `Add-Type -Namespace Lc -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessageW(System.IntPtr h, uint m, System.IntPtr w, System.IntPtr l);';` +
+    `[void][Lc.U]::PostMessageW($p.MainWindowHandle, 0x0111, [System.IntPtr]2005, [System.IntPtr]::Zero); if (-not $p.WaitForExit(20000)) { Write-Output 'NO-EXIT'; Stop-Process -Id $p.Id -Force; exit 1 }` +
     `Write-Output ('EXIT ' + $p.ExitCode)`);
   process.stdout.write(run.stdout + run.stderr);
   if (!/EXIT 0/.test(run.stdout)) failures.push('packaged exe did not start and exit cleanly');
