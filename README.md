@@ -28,13 +28,25 @@ LiteClip is a small native Windows app that keeps the last few seconds or minute
 
 ## Install
 
-**Installer (recommended).** Run `LiteClip-1.0.1-Setup.exe`. It installs for the current user into `%LOCALAPPDATA%\Programs\LiteClip` without administrator rights, adds a Start menu shortcut (a desktop shortcut is optional) and an entry in Settings > Apps for uninstalling. Running a newer Setup upgrades in place: it closes a running LiteClip first, and settings are kept. Uninstalling never removes clips; it asks whether to remove LiteClip's settings and logs too.
+**Installer (recommended).** Run `LiteClip-1.0.2-Setup.exe`. It installs for the current user into `%LOCALAPPDATA%\Programs\LiteClip` without administrator rights, adds a Start menu shortcut (a desktop shortcut is optional) and an entry in Settings > Apps for uninstalling. Running a newer Setup upgrades in place: it closes a running LiteClip first, and settings are kept. Uninstalling never removes clips; it asks whether to remove LiteClip's settings and logs too.
 
 The installer is not code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time: choose **More info**, then **Run anyway**.
 
+### If Setup or LiteClip does not open
+
+LiteClip is not code-signed, so Windows or an antivirus program can stop it before any of its own code runs. Running it as administrator does not change that.
+
+- **Smart App Control (Windows 11).** Open Windows Security > App & browser control > Smart App Control settings. If it is **On**, it blocks unsigned apps it does not know, and Windows has no way to allow a single app. LiteClip cannot run on that PC while it is on. Whether to turn it off is your decision: it protects the whole PC, not only against LiteClip.
+- **SmartScreen.** On "Windows protected your PC", choose **More info**, then **Run anyway**. If nothing appears, right-click the downloaded file, choose **Properties**, tick **Unblock** if it is there, and select OK.
+- **Antivirus.** Look in its history or quarantine for LiteClip. In Windows Security this is Virus & threat protection > Protection history.
+- **LiteClip is already running.** Click the **^** arrow on the taskbar and look for its round icon. From version 1.0.2, LiteClip tells you if a running copy has stopped responding; earlier versions closed without a message.
+- **Installed with another person's administrator password.** Setup installs for the account that runs it, so run it normally instead of as administrator.
+
+Still stuck? [Open an issue](https://github.com/evanbluewasabi/LiteClip/issues) with your Windows version, what you see, and the files in `%LOCALAPPDATA%\LiteClip\logs` if that folder exists. If it does not exist, LiteClip itself never started.
+
 **Portable.**
 
-1. Unzip `LiteClip-1.0.1-win64.zip` anywhere, for example `C:\Tools\LiteClip`.
+1. Unzip `LiteClip-1.0.2-win64.zip` anywhere, for example `C:\Tools\LiteClip`.
 2. Run `LiteClip.exe`. It needs no installer and no administrator rights.
 3. Settings and logs are kept in `%LOCALAPPDATA%\LiteClip`. To remove LiteClip, delete that folder and the program folder. If you turned on "Launch at startup", turn it off first, or delete the `LiteClip` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
@@ -109,6 +121,7 @@ node scripts/gates/build-check.mjs        # build and verify: x64, static CRT, n
 node scripts/gates/run-test.mjs unit      # unit tests
 node scripts/package.mjs                  # portable zip in dist/
 node scripts/installer.mjs                # installer in dist/ (needs Inno Setup 6: winget install JRSoftware.InnoSetup)
+node scripts/gates/startup-check.mjs      # every start shows a window or a message (hidden desktop)
 node scripts/gates/installer-check.mjs    # silent install + uninstall into a temp folder, checked
 ```
 

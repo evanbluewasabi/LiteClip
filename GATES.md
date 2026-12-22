@@ -139,6 +139,11 @@ Scope: a native C++20/Win32 x64 clipping app (WGC capture, GPU scaling, Media Fo
   EXPECT: INSTALLER-CHECK PASS
   EVIDENCE: automatic-evidence=v1; definition-sha256=c4e034e90f1db2e83882dd423fa9402f760642ca11d6e80ebae97cd97c0f09b7; exit=0; EXPECT=matched; output-sha256=7b6adc2b270435373b6bc54e00f4c9ad40577cb6e2967a0f37671b4930402407; output-bytes=673; shell=C:\WINDOWS\system32\cmd.exe; cwd=%USERPROFILE%\LiteClip; path=ba142fb80935/38 entries
 
+- [x] G30: every start ends in something visible: first start and Setup show their windows, a second start hands over, a frozen copy leads to a message, a closing copy is waited for, a crash shows a message and writes crash.log
+  CHECK: node scripts/gates/startup-check.mjs
+  EXPECT: STARTUP-CHECK PASS
+  EVIDENCE: automatic-evidence=v1; definition-sha256=f2f51ff4d7b4d695fd1bbd2ff898ae65be7f7f36ba29a22c6933bbd233eb0e88; exit=0; EXPECT=matched; output-sha256=bf919533b8c40981963b0b1c9fdf17ce361dd0f193745db445c98fd3626d3620; output-bytes=361; shell=C:\WINDOWS\system32\cmd.exe; cwd=%USERPROFILE%\LiteClip; path=7e9313d5b430/39 entries
+
 - [ ] G19: the dark-mode UI screenshot is legible, uses native controls and has no clipped or overlapping controls (human review of the saved screenshot)
   EVIDENCE: pending
 

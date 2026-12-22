@@ -106,6 +106,9 @@ Media Foundation's MP4 source orders a multi-track file's streams in its own way
 ## D24. Thumbnails decoded by LiteClip, not the shell
 The shell's video thumbnail extractor depends on Explorer's thumbnail cache and handlers and returned nothing for some valid clips. The gallery decodes one frame per clip itself (about 2 s in), on a background thread, so thumbnails work for every clip the editor can open.
 
+## D30. Every start ends in something visible
+People reported that LiteClip did not open and showed nothing. One cause was in LiteClip: when another copy held the single-instance mutex but had no usable window (frozen, or still closing), a new start exited silently, also as administrator. A new start now checks that the running copy answers, waits up to 10 seconds for one that is closing and then takes over, and otherwise says that the running copy is not responding. Startup exceptions and crashes show a message and leave `logs\crash.log` or a log line. `startup-check.mjs` tests this and Setup's visible wizard on a hidden desktop. Blocking by Windows (unsigned file) happens before LiteClip runs and can only be solved by code signing.
+
 ## D29. The window's X hides LiteClip; only Exit quits
 The user asked that closing the window never quit LiteClip: a replay buffer is only useful while it keeps running, and closing a window by habit silently stopped it. The X button and Alt+F4 now always hide the window to the notification area (the former "Close to the notification area" option is gone; the setting is ignored in old config files). LiteClip quits only from the tray icon's Exit command, when Windows signs out or shuts down (WM_ENDSESSION), or when it is ended in Task Manager. The first time per run that the window is hidden, a one-time hint says where LiteClip went.
 

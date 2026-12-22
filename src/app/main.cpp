@@ -8,14 +8,20 @@
 #include "ui/MainWindow.h"
 
 #include <windows.h>
+#include <winrt/base.h>
 #include <commctrl.h>
 #include <shellapi.h>
 #include <uxtheme.h>
 
+#include <atomic>
+#include <csignal>
+#include <exception>
 #include <string>
 #include <vector>
 
 namespace {
+
+constexpr char kVersion[] = "1.0.2";
 
 struct Args {
     bool tray = false;
@@ -64,6 +70,65 @@ BOOL CALLBACK FindInstance(HWND hwnd, LPARAM lp) {
     return TRUE;
 }
 
+enum class Existing { TakenOver, Activated, Stuck };
+
+// Another LiteClip owns the mutex. Show its window if it answers. If it is just closing, wait for
+// it and start normally. If it neither shows a window nor exits, report that: exiting silently here
+// would make every later start (also as administrator) look as if nothing happened.
+Existing HandleExistingInstance(HANDLE mutex, uintptr_t tag, bool activate) {
+    const ULONGLONG deadline = GetTickCount64() + 10000;
+    do {
+        const DWORD w = WaitForSingleObject(mutex, 200);
+        if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) return Existing::TakenOver;
+        FindCtx ctx{tag, nullptr};
+        EnumWindows(FindInstance, reinterpret_cast<LPARAM>(&ctx));
+        DWORD_PTR ignored = 0;
+        if (ctx.found && SendMessageTimeoutW(ctx.found, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 2000, &ignored)) {
+            if (activate) {
+                AllowSetForegroundWindow(ASFW_ANY);
+                PostMessageW(ctx.found, lc::ui::WM_APP_ACTIVATE, 0, 0);
+            }
+            return Existing::Activated;
+        }
+    } while (GetTickCount64() < deadline);
+    return Existing::Stuck;
+}
+
+// Last-resort crash report, so LiteClip never just disappears. Uses fixed buffers and its own file:
+// the heap or the log's lock may be unusable at this point.
+wchar_t g_crashFile[1024] = {};
+std::atomic_flag g_crashReported = ATOMIC_FLAG_INIT;
+
+void ReportCrash(DWORD code, const void* address) {
+    if (g_crashReported.test_and_set()) return;
+    const auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+    const auto at = reinterpret_cast<uintptr_t>(address);
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    char line[160];
+    const int n = sprintf_s(line, "%04u-%02u-%02u %02u:%02u:%02u LiteClip %s crashed: code 0x%08lX, offset 0x%llX\r\n", t.wYear,
+                            t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, kVersion, code,
+                            static_cast<unsigned long long>(at >= base ? at - base : at));
+    HANDLE f = CreateFileW(g_crashFile, FILE_APPEND_DATA, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f != INVALID_HANDLE_VALUE) {
+        DWORD done = 0;
+        if (n > 0) WriteFile(f, line, static_cast<DWORD>(n), &done, nullptr);
+        CloseHandle(f);
+    }
+    wchar_t msg[1400];
+    swprintf_s(msg, L"LiteClip stopped because of an unexpected error (0x%08lX).\n\nDetails were saved to:\n%s", code, g_crashFile);
+    MessageBoxW(nullptr, msg, L"LiteClip", MB_ICONERROR | MB_OK | MB_SETFOREGROUND);
+}
+
+LONG WINAPI OnUnhandledException(EXCEPTION_POINTERS* e) {
+    ReportCrash(e->ExceptionRecord->ExceptionCode, e->ExceptionRecord->ExceptionAddress);
+    return EXCEPTION_CONTINUE_SEARCH;  // Windows Error Reporting still records it
+}
+
+void OnAbort(int) { ReportCrash(static_cast<DWORD>(STATUS_FATAL_APP_EXIT), nullptr); }
+
+int RunApp(const Args& args, uintptr_t tag, int showCommand);
+
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int showCommand) {
@@ -75,22 +140,45 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int showCommand) {
     if (!args.configDir.empty()) lc::SetDataDirectoryOverride(args.configDir);
     const std::wstring dataDir = lc::DataDirectory();
     const uintptr_t tag = InstanceTag(dataDir);
+    wcsncpy_s(g_crashFile, (dataDir + L"\\logs\\crash.log").c_str(), _TRUNCATE);
+    SetUnhandledExceptionFilter(OnUnhandledException);
+    std::signal(SIGABRT, OnAbort);
 
     const std::wstring mutexName = L"Local\\LiteClip-" + std::to_wstring(tag);
     lc::UniqueHandle mutex(CreateMutexW(nullptr, TRUE, mutexName.c_str()));
-    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-        FindCtx ctx{tag, nullptr};
-        EnumWindows(FindInstance, reinterpret_cast<LPARAM>(&ctx));
-        if (ctx.found) {
-            AllowSetForegroundWindow(ASFW_ANY);
-            PostMessageW(ctx.found, lc::ui::WM_APP_ACTIVATE, 0, 0);
+    if (mutex.valid() && GetLastError() == ERROR_ALREADY_EXISTS) {
+        switch (HandleExistingInstance(mutex.get(), tag, !args.tray)) {
+            case Existing::TakenOver: break;
+            case Existing::Activated: return 0;
+            case Existing::Stuck:
+                if (!args.tray)
+                    MessageBoxW(nullptr,
+                                L"LiteClip is already running but is not responding, so its window cannot be shown.\n\n"
+                                L"Open Task Manager (Ctrl+Shift+Esc), end every \"LiteClip\" entry, then start LiteClip again.",
+                                L"LiteClip", MB_ICONWARNING | MB_OK | MB_SETFOREGROUND);
+                return 2;
         }
-        return 0;
     }
 
     lc::log::Init(lc::LogDirectory());
-    lc::log::Info(L"LiteClip 1.0.1 starting (data " + dataDir + L")");
+    lc::log::Info(L"LiteClip " + lc::Utf8ToWide(kVersion) + L" starting (data " + dataDir + L")");
+    std::string what;
+    try {
+        return RunApp(args, tag, showCommand);
+    } catch (const std::exception& e) {
+        what = e.what();
+    } catch (const winrt::hresult_error& e) {
+        what = lc::WideToUtf8(e.message());
+    }
+    lc::log::Error(L"unexpected error: " + lc::Utf8ToWide(what));
+    MessageBoxW(nullptr, (L"LiteClip could not continue: " + lc::Utf8ToWide(what) + L"\n\nThe log is in:\n" + dataDir + L"\\logs").c_str(),
+                L"LiteClip", MB_ICONERROR | MB_OK | MB_SETFOREGROUND);
+    return 1;
+}
 
+namespace {
+
+int RunApp(const Args& args, uintptr_t tag, int showCommand) {
     lc::ComInit com(COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     lc::MfInit mf;
     if (FAILED(mf.hr())) {
@@ -135,3 +223,5 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int showCommand) {
     lc::log::Shutdown();
     return code;
 }
+
+}  // namespace

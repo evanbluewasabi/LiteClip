@@ -61,7 +61,8 @@ What LiteClip does not do, or cannot do on some systems. Each item names what ha
 
 ## Platform
 - **64-bit Windows only.** Windows 10 2004 or later; Windows 11 recommended. ARM64 Windows is not built.
-- **N editions** need the Media Feature Pack (Media Foundation). LiteClip shows a message and exits without it.
+- **N editions** need the Media Feature Pack (Media Foundation). Without it Windows reports a missing DLL (mfplat.dll) and LiteClip does not start.
+- **Not code-signed.** Smart App Control on Windows 11 blocks unsigned apps it does not know, with no per-app exception, and SmartScreen or antivirus programs may stop LiteClip or its Setup. See "If Setup or LiteClip does not open" in the README.
 - **Software encoding** is opt-in and uses noticeable CPU at 1080p60. The Microsoft H.264 MFT is limited to the profiles and levels it supports.
 
 ## Not included by design

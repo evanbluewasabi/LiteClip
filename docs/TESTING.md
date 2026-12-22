@@ -74,6 +74,9 @@ The game and ui scenarios, and the gameplay benchmark, bring windows to the fron
 
 The test game (`liteclip_testgame.exe`) is a small D3D11 program with a tunable pixel-shader load, optional quiet audio (`--tone` sets its frequency), and per-second FPS logging. `liteclip_clipsui.exe` hosts the Clips window alone (`--folder`, `--open`, `--offscreen`, `--shot <png>`, `--app-volumes Spotify=50,Firefox=mute` for the editor's starting values, `--app-volumes-dialog` for the settings dialog, never activated), for the editor_ui test and for screenshots.
 
+## Startup: `node scripts/gates/startup-check.mjs`
+Runs on a separate hidden desktop, so nothing appears on screen. It checks that a first start shows the window, a second start hands over to the first, a frozen copy leads to a message, a copy that is still closing is waited for, a crash shows a message and writes `crash.log`, and Setup shows its wizard. LiteClip 1.0.1 fails the frozen, closing and crash cases. It cannot test blocking by Smart App Control, SmartScreen or antivirus programs on other PCs.
+
 ## Installer: `node scripts/gates/installer-check.mjs`
 
 Builds `dist/LiteClip-<version>-Setup.exe`, installs it silently (`/VERYSILENT /TESTMODE=1`) into a fresh temporary folder and checks: `LiteClip.exe` identical to the release build, readme, docs and uninstaller present, the Settings > Apps entry (name, version, location), the Start menu shortcut. Then it uninstalls silently and checks the files, entry and shortcut are gone. `/TESTMODE=1` keeps Setup from closing a running LiteClip or touching the startup entry, and the check confirms the user's settings file is unchanged and a running LiteClip keeps running. It refuses to run when LiteClip is installed on the PC (it would replace that install). Closing a running LiteClip during a real upgrade uses the same tray Exit command the end-to-end tests use.
