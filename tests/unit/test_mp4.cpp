@@ -156,3 +156,17 @@ TEST(mp4_inspect_detects_sample_table_mismatch) {
     }
     CHECK(!mp4::InspectMp4Bytes(b).ok);
 }
+
+TEST(mp4_inspect_rejects_box_size_that_wraps) {
+    // ftyp, then a moov whose second child has a 64-bit size of 2^64 - 8: added to its position (8)
+    // it wraps to 0, which used to send the parser back to the first child forever.
+    const std::vector<uint8_t> file = {
+        0, 0, 0, 8, 'f', 't', 'y', 'p',
+        0, 0, 0, 32, 'm', 'o', 'o', 'v',
+        0, 0, 0, 8, 'f', 'r', 'e', 'e',
+        0, 0, 0, 1, 'f', 'r', 'e', 'e', 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xF8,
+        0, 0, 0, 8, 'm', 'd', 'a', 't'};
+    const auto r = mp4::InspectMp4Bytes(file);
+    CHECK(!r.ok);
+    CHECK_EQ(r.error, std::string("malformed moov"));
+}

@@ -237,3 +237,39 @@ TEST(configstore_newer_version_left_untouched) {
     CHECK(std::filesystem::exists(path));
     std::filesystem::remove_all(dir);
 }
+
+TEST(configstore_locked_file_is_left_alone) {
+    const std::wstring dir = TempDir(L"locked");
+    const std::wstring path = dir + L"\\config.json";
+    Config c;
+    c.replaySeconds = 45;
+    REQUIRE(SaveConfig(path, c));
+    HANDLE lock = CreateFileW(path.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    REQUIRE(lock != INVALID_HANDLE_VALUE);
+    const ConfigLoadResult locked = LoadConfig(path);
+    CloseHandle(lock);
+    CHECK(locked.fileExisted);
+    CHECK(locked.unreadable);
+    CHECK(!locked.corrupted);
+    CHECK(!locked.SafeToSave());
+    const ConfigLoadResult again = LoadConfig(path);
+    CHECK(again.SafeToSave());
+    CHECK_EQ(again.config.replaySeconds, 45u);
+    std::filesystem::remove_all(dir);
+}
+
+TEST(configstore_corrupt_file_without_backup_is_not_overwritten) {
+    const std::wstring dir = TempDir(L"nobackup");
+    const std::wstring path = dir + L"\\config.json";
+    REQUIRE(WriteFileAtomic(path, "{ this is not json"));
+    // Readable, but cannot be renamed while this handle is open (no FILE_SHARE_DELETE).
+    HANDLE hold = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    REQUIRE(hold != INVALID_HANDLE_VALUE);
+    const ConfigLoadResult r = LoadConfig(path);
+    CloseHandle(hold);
+    CHECK(r.corrupted);
+    CHECK(r.backupPath.empty());
+    CHECK(!r.SafeToSave());
+    CHECK(std::filesystem::exists(path));
+    std::filesystem::remove_all(dir);
+}

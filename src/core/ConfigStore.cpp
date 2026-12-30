@@ -54,11 +54,24 @@ ConfigLoadResult LoadConfig(const std::wstring& path) {
     ConfigLoadResult r;
     std::string text;
     DWORD err = 0;
-    if (!ReadWholeFile(path, &text, 1024 * 1024, &err)) {
+    bool read = ReadWholeFile(path, &text, 1024 * 1024, &err);
+    // Another program (antivirus, backup, sync) may have the file open for a moment.
+    for (int i = 0; i < 5 && !read && (err == ERROR_SHARING_VIOLATION || err == ERROR_LOCK_VIOLATION); ++i) {
+        Sleep(100);
+        read = ReadWholeFile(path, &text, 1024 * 1024, &err);
+    }
+    if (!read) {
         if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND) return r;  // first run: defaults
         r.fileExisted = true;
+        if (err != ERROR_FILE_TOO_LARGE) {
+            // Not proof of damage: the settings are probably fine, so leave the file alone.
+            r.unreadable = true;
+            r.notes.push_back(L"The settings file could not be read (" + FormatWin32Error(err) +
+                              L"); defaults are used and the file is left unchanged.");
+            return r;
+        }
         r.corrupted = true;
-        r.notes.push_back(L"The settings file could not be read (" + FormatWin32Error(err) + L").");
+        r.notes.push_back(L"The settings file is damaged (too large).");
     } else {
         r.fileExisted = true;
         json::ParseError perr;
@@ -83,7 +96,7 @@ ConfigLoadResult LoadConfig(const std::wstring& path) {
         swprintf_s(stamp, L"%04u%02u%02u-%02u%02u%02u", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
         r.backupPath = path + L".corrupt-" + stamp;
         if (!MoveFileExW(path.c_str(), r.backupPath.c_str(), MOVEFILE_REPLACE_EXISTING)) r.backupPath.clear();
-        r.notes.push_back(r.backupPath.empty() ? L"Default settings were restored."
+        r.notes.push_back(r.backupPath.empty() ? L"Defaults are used; the damaged file could not be moved aside."
                                                : L"Default settings were restored; the damaged file was kept as " +
                                                      FileNameOf(r.backupPath) + L".");
     }

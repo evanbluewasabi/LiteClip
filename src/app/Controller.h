@@ -107,6 +107,7 @@ private:
     void OnSessionError(uint64_t generation, HRESULT hr, const std::wstring& msg);
     void OnSessionClosed(uint64_t generation);
     void ScheduleRetry();
+    void WaitForResources(const std::wstring& reason);
     void PublishStatus();
     SessionConfig BaseSessionConfig() const;
 
@@ -144,8 +145,11 @@ private:
     uint32_t failures_ = 0;
     HWND failedWindow_ = nullptr;
     bool retryPending_ = false;
+    uint64_t resourceCheck_ = 0;          // newest free memory/disk re-check; older timers are ignored
+    bool resourceNoticeShown_ = false;    // told the user once; the re-checks are silent
     std::wstring errorText_;
     std::wstring detail_;
+    std::wstring sessionLabel_;  // what the current session captures (game or display name)
     int64_t lastSaveRequest_ = 0;
     bool audioFallbackWarned_ = false;
     uint64_t sessionsStarted_ = 0;

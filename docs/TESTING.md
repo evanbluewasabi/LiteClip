@@ -12,19 +12,19 @@ node scripts/gates/run-test.mjs bench <memory|gameplay|soak30>
 
 Tests use their own temporary data and clip folders under `%TEMP%\liteclip-it` and `%TEMP%\liteclip-e2e`. They never touch your settings or `Videos\Clips`. Clips that contain your screen (desktop and monitor capture tests) are deleted as soon as they have been checked.
 
-## Unit tests: `liteclip_unit` (138 cases)
+## Unit tests: `liteclip_unit` (141 cases)
 
 | File | Covers |
 |---|---|
 | test_json | parser and serializer, Unicode escapes and surrogates, BOM, depth and size limits, malformed input |
-| test_config, configstore | defaults, validation with fallback, migration, corrupt and newer files, save and load, saved app volumes (round trip, case-insensitive keys, invalid and out-of-range entries, never a pipeline restart) |
+| test_config, configstore | defaults, validation with fallback, migration, corrupt and newer files, a locked file is never overwritten, save and load, saved app volumes (round trip, case-insensitive keys, invalid and out-of-range entries, never a pipeline restart) |
 | test_state | lifecycle transitions, refused jumps, error recovery, session ownership |
 | test_hotkey | parse, format, validation rules, hotkey-control conversion |
 | test_naming | spec format, sanitizing, reserved and empty names, truncation, Unicode, unique names that never overwrite, partial-file names |
 | test_budget | bitrate table, 30 fps rates, ring sizing, budget and disk limits, duration range, low free memory |
 | test_buffer, bytestore | app tracks added while recording are kept, eviction by time, keyframe-aligned snapshots, byte and index capacity limits, overwrite detection, a simulated multi-hour soak, file-backed store cleanup |
 | test_nal | start codes, Annex B to AVCC, SPS dimensions with cropping (bit-exact RBSP writer), keyframe detection, avcC layout |
-| test_mp4 | fast-start structure, sample sizes, edit-list duration, leading empty edit, failure handling, inspector rejects truncated or inconsistent files |
+| test_mp4 | fast-start structure, sample sizes, edit-list duration, leading empty edit, failure handling, inspector rejects truncated or inconsistent files and box sizes that overflow |
 | test_classifier | Roblox vs Studio, Minecraft, Steam, Epic, Battle.net, Riot, Xbox app, deny list, user rules, helper executables |
 | test_time | exact frame times, rescaling, AAC config, session clock pause accounting |
 | test_mixer | summing, gap padding at the true position, jitter, overlap, stalled sources, bounded ring, clamping, per-source output, inputs added and reused while running |

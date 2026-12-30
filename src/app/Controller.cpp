@@ -16,6 +16,7 @@ namespace {
 
 constexpr uint32_t kMaxRetries = 3;
 const DWORD kRetryDelaysMs[kMaxRetries] = {2000, 5000, 10000};
+constexpr DWORD kResourceCheckMs = 15000;
 constexpr int64_t kSaveDebounce = 1 * kTicksPerSecond;
 
 std::wstring OutputDirectoryOf(const Config& c) {
@@ -165,7 +166,7 @@ void Controller::Run() {
 // Commands
 
 void Controller::Persist() {
-    if (configPath_.empty()) return;  // read-only configuration (written by a newer LiteClip)
+    if (configPath_.empty()) return;  // the settings file must not be overwritten (see SafeToSave)
     std::wstring err;
     if (!SaveConfig(configPath_, config_, &err)) PostNotice(Notice::Kind::Warning, L"Settings could not be saved: " + err);
 }
@@ -175,6 +176,7 @@ void Controller::SetCaptureEnabled(bool enabled) {
         configError_ = false;
         failures_ = 0;
         retryPending_ = false;
+        resourceNoticeShown_ = false;
         failedWindow_ = nullptr;
         errorText_.clear();
         if (config_.mode == CaptureMode::Game) {
@@ -223,6 +225,7 @@ void Controller::ApplyConfig(const Config& cfg) {
         if (old.outputDirectory != cfg.outputDirectory && !exporter_.Busy()) CleanupPartialFiles(OutputDirectoryOf(cfg));
         failures_ = 0;
         retryPending_ = false;  // a settings change is a fresh start; a pending retry timer is harmless
+        resourceNoticeShown_ = false;
         failedWindow_ = nullptr;
         Evaluate();
         PublishStatus();
@@ -440,13 +443,18 @@ bool Controller::StartSession(SessionConfig sc, const std::wstring& label) {
                     sc.audioEnabled && sc.audio.recordApps ? kAppTrackSlots : 0);
     const BufferPlan plan = PlanBuffer(req);
     std::wstring reason;
-    if (!ValidateBufferPlan(req, plan, ResourceMonitor::AvailablePhysicalMemory(),
-                            req.diskBacked ? ResourceMonitor::AvailableDiskBytes(BufferDirectory()) : 0, &reason)) {
+    if (!ValidateBufferPlan(req, plan, 0, 0, &reason)) {
         // A configuration problem: no automatic retries until the settings change.
         configError_ = true;
         errorText_ = reason;
         Transition(CaptureState::Error, reason);
         PostNotice(Notice::Kind::Error, reason);
+        return false;
+    }
+    // Free memory and disk space change on their own: keep checking instead of giving up.
+    if (!ValidateBufferPlan(req, plan, ResourceMonitor::AvailablePhysicalMemory(),
+                            req.diskBacked ? ResourceMonitor::AvailableDiskBytes(BufferDirectory()) : 0, &reason)) {
+        WaitForResources(reason);
         return false;
     }
 
@@ -464,11 +472,13 @@ bool Controller::StartSession(SessionConfig sc, const std::wstring& label) {
         Transition(CaptureState::Error, st.message);
         PostNotice(Notice::Kind::Error, st.message);
         // Protected content and missing encoders will not fix themselves; device errors may.
-        if (st.hr == E_ACCESSDENIED || st.hr == MF_E_TOPO_CODEC_NOT_FOUND) failures_ = kMaxRetries;
+        if (st.hr == E_ACCESSDENIED || st.hr == MF_E_TOPO_CODEC_NOT_FOUND) failures_ = kMaxRetries + 1;
         ScheduleRetry();
         return false;
     }
     session_ = std::move(s);
+    sessionLabel_ = label;
+    resourceNoticeShown_ = false;
     {
         std::lock_guard lock(statusMutex_);
         ++sessionsStarted_;
@@ -575,14 +585,32 @@ void Controller::OnSessionClosed(uint64_t gen) {
 }
 
 void Controller::ScheduleRetry() {
-    if (failures_ == 0 || failures_ > kMaxRetries - 1 || retryPending_) {
-        if (failures_ >= kMaxRetries) failedWindow_ = foreground_.hwnd;
+    if (failures_ == 0 || failures_ > kMaxRetries || retryPending_) {
+        if (failures_ > kMaxRetries) failedWindow_ = foreground_.hwnd;
         return;
     }
     retryPending_ = true;
     const DWORD delay = kRetryDelaysMs[std::min<uint32_t>(failures_ - 1, kMaxRetries - 1)];
     log::Info(L"retrying capture in " + std::to_wstring(delay) + L" ms");
     PostDelayed(delay, [this] {
+        retryPending_ = false;
+        Evaluate();
+    });
+}
+
+// Too little free memory or disk space right now. Not a capture failure (it does not use up the
+// retries): check again until there is room, the settings change or capture is turned off.
+void Controller::WaitForResources(const std::wstring& reason) {
+    errorText_ = reason + L" LiteClip will start capturing by itself when there is enough.";
+    Transition(CaptureState::Error, errorText_);
+    if (!resourceNoticeShown_) {
+        resourceNoticeShown_ = true;
+        PostNotice(Notice::Kind::Error, errorText_);
+    }
+    retryPending_ = true;
+    const uint64_t check = ++resourceCheck_;
+    PostDelayed(kResourceCheckMs, [this, check] {
+        if (check != resourceCheck_) return;
         retryPending_ = false;
         Evaluate();
     });
@@ -615,7 +643,7 @@ void Controller::Evaluate() {
         if (state_ != CaptureState::Error) Transition(CaptureState::Error, errorText_);
         return;
     }
-    const bool gaveUp = failures_ >= kMaxRetries;
+    const bool gaveUp = failures_ > kMaxRetries;
 
     if (!gameMode) {
         if (!session_) {
@@ -627,10 +655,10 @@ void Controller::Evaluate() {
         }
         if (userPaused_ && state_ != CaptureState::Paused) {
             session_->Pause();
-            Transition(CaptureState::Paused, L"paused by you");
+            Transition(CaptureState::Paused, sessionLabel_);
         } else if (!userPaused_ && state_ == CaptureState::Paused) {
             session_->Resume();
-            Transition(CaptureState::Buffering, detail_);
+            Transition(CaptureState::Buffering, sessionLabel_);
         }
         return;
     }
