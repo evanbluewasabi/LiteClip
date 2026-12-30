@@ -51,7 +51,7 @@ bool Children(const uint8_t* p, size_t n, std::vector<Box>* out) {
         } else if (size == 0) {
             size = n - pos;
         }
-        if (size < header || pos + size > n) return false;
+        if (size < header || size > n - pos) return false;  // not pos + size: a 64-bit size can wrap around
         b.start = pos + header;
         b.size = static_cast<size_t>(size - header);
         out->push_back(b);
@@ -239,7 +239,7 @@ bool ParseTrak(const uint8_t* base, const Box& trak, uint32_t movieTimescale, ui
                 t->sampleOffsets[static_cast<size_t>(sample)] = offsets[ch] + bytes;
                 bytes += t->sampleSizes[static_cast<size_t>(sample++)];
             }
-            if (offsets[ch] < mdatBegin || offsets[ch] + bytes > mdatEnd) { *err = "chunk outside mdat"; return false; }
+            if (offsets[ch] < mdatBegin || offsets[ch] > mdatEnd || bytes > mdatEnd - offsets[ch]) { *err = "chunk outside mdat"; return false; }
         }
         if (sample != t->sampleCount) { *err = "stsc does not cover every sample"; return false; }
     }

@@ -11,10 +11,14 @@ namespace lc {
 struct ConfigLoadResult {
     Config config;
     bool fileExisted = false;
-    bool corrupted = false;          // unreadable/invalid JSON: defaults restored, original backed up
+    bool corrupted = false;          // invalid JSON: defaults restored, original backed up (see backupPath)
+    bool unreadable = false;         // could not be opened or read (e.g. locked): defaults used, file left untouched
     bool newerVersion = false;       // written by a newer LiteClip: defaults used, file left untouched
-    std::wstring backupPath;         // where a corrupted file was moved
+    std::wstring backupPath;         // where a corrupted file was moved; empty if that failed (it is still in place)
     std::vector<std::wstring> notes; // validation warnings and migration notes
+
+    // False when the user's settings are still in the file: saving would destroy them.
+    bool SafeToSave() const { return !newerVersion && !unreadable && !(corrupted && backupPath.empty()); }
 };
 
 ConfigLoadResult LoadConfig(const std::wstring& path);

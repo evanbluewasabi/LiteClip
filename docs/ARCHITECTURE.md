@@ -57,7 +57,8 @@ DISABLED ──enable──► WAITING_FOR_GAME ──game in front──► INI
     └──────────────── STOPPING ◄──────────────────────────────────────────────────────────┘
  * only with "Pause when the game is in the background"; by default an unfocused game keeps buffering
  IDLE: armed but suspended (locked, sleeping, secure desktop) — buffer cleared
- ERROR: capture failed after bounded retries (2 s, 5 s, 10 s) or the configuration cannot run
+ ERROR: capture failed (retried after 2 s, 5 s and 10 s, then it gives up), the configuration cannot run,
+        or there is too little free memory or disk space (checked again every 15 s)
 ```
 
 **Privacy rules in the state machine**

@@ -196,12 +196,14 @@ int RunApp(const Args& args, uintptr_t tag, int showCommand) {
     lc::ConfigLoadResult loaded = lc::LoadConfig(lc::ConfigPath());
     std::vector<std::wstring> notes = loaded.notes;
     std::wstring configPath = lc::ConfigPath();
-    if (loaded.corrupted)
+    if (loaded.corrupted && !loaded.backupPath.empty())
         notes.push_back(L"Your settings file was unreadable and has been reset. A copy was kept at " + loaded.backupPath);
-    if (loaded.newerVersion) {
+    if (loaded.newerVersion)
         notes.push_back(L"Your settings were saved by a newer LiteClip; defaults are used and changes will not be saved.");
-        configPath.clear();
-    }
+    else if (!loaded.SafeToSave())
+        notes.push_back(L"Your settings file could not be opened or backed up, so it was left as it is. Defaults are used and "
+                        L"changes will not be saved. Restart LiteClip to try again.");
+    if (!loaded.SafeToSave()) configPath.clear();
     for (const auto& n : notes) lc::log::Warn(L"config: " + n);
 
     // Remove leftovers of an interrupted export (never complete clips).
